@@ -63,6 +63,11 @@ jobs:
                ### Cómo verificarlo (jugando en el navegador; no hay tests)
                ### Dudas (solo si falta información)
 
+            El diagnóstico se publica como comentario en el issue: escríbelo en un
+            formato Markdown que GitHub entienda (GitHub Flavored Markdown). Usa
+            bloques de código con ``` e indica el lenguaje, y pon entre comillas
+            invertidas los nombres de código y todo lo que empiece por @.
+
             Distingue lo comprobado de lo que es hipótesis. No puedes ver las imágenes
             adjuntas: si el issue depende de una, dilo en Dudas.
           claude_args: |
