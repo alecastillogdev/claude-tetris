@@ -163,13 +163,13 @@ function drawBlock(context, x, y, colorIndex, size, alpha) {
   context.fillStyle = color;
   context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
   // highlight
-  context.fillStyle = 'rgba(255,255,255,0.12)';
+  context.fillStyle = themeColors.highlight;
   context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
   context.globalAlpha = 1;
 }
 
 function drawGrid() {
-  ctx.strokeStyle = '#22222e';
+  ctx.strokeStyle = themeColors.grid;
   ctx.lineWidth = 0.5;
   for (let c = 1; c < COLS; c++) {
     ctx.beginPath();
@@ -301,4 +301,38 @@ document.addEventListener('keydown', e => {
 
 restartBtn.addEventListener('click', init);
 
+// ---- Tema claro / oscuro ----
+const root = document.documentElement;
+const themeToggle = document.getElementById('theme-toggle');
+const themeIcon = document.getElementById('theme-icon');
+const themeText = document.getElementById('theme-text');
+const themeColors = { grid: '#22222e', highlight: 'rgba(255,255,255,0.12)' };
+
+function readThemeColors() {
+  const s = getComputedStyle(root);
+  themeColors.grid = s.getPropertyValue('--grid').trim() || themeColors.grid;
+  themeColors.highlight = s.getPropertyValue('--block-highlight').trim() || themeColors.highlight;
+}
+
+function applyTheme(theme) {
+  const light = theme === 'light';
+  if (light) root.dataset.theme = 'light';
+  else delete root.dataset.theme;
+  themeToggle.setAttribute('aria-checked', String(light));
+  themeToggle.setAttribute('aria-label', light ? 'Modo oscuro' : 'Modo claro');
+  themeIcon.textContent = light ? '☾' : '☀';
+  themeText.textContent = light ? 'OSCURO' : 'CLARO';
+  readThemeColors();
+  // En pausa o game over no hay bucle de dibujo: redibujar a mano.
+  if (current) { draw(); drawNext(); }
+}
+
+themeToggle.addEventListener('click', () => {
+  const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+  try { localStorage.setItem('theme', next); } catch (e) { /* ignorar */ }
+  applyTheme(next);
+  themeToggle.blur(); // que Space/Enter sigan siendo del juego
+});
+
+applyTheme(root.dataset.theme === 'light' ? 'light' : 'dark');
 init();
