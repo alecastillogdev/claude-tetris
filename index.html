@@ -5,8 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tetris</title>
   <link rel="stylesheet" href="style.css" />
+  <script>
+    // Aplica el tema guardado antes de pintar para evitar parpadeo. Por defecto: oscuro.
+    try {
+      if (localStorage.getItem('theme') === 'light') {
+        document.documentElement.dataset.theme = 'light';
+      }
+    } catch (e) { /* localStorage no disponible */ }
+  </script>
 </head>
 <body>
+  <button id="theme-toggle" class="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Modo claro">
+    <span id="theme-icon" aria-hidden="true">☀</span>
+    <span id="theme-text">CLARO</span>
+  </button>
   <h1 class="title">TETRIS</h1>
   <div class="wrapper">
     <div class="game-container">
