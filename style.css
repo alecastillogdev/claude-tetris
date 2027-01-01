@@ -233,3 +233,145 @@ kbd {
 #restart-btn:hover {
   background: var(--accent-hover);
 }
+
+/* ---- Skins ---- */
+/* Se activan con data-skin en <html>. Retro no define nada: es el aspecto base. */
+.skin-select {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  background: var(--canvas-bg);
+  color: var(--text);
+  border: 1px solid var(--canvas-border);
+  border-radius: 999px;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.skin-select:hover {
+  border-color: var(--accent);
+}
+
+.skin-select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Neon: siempre negro. Va después de los temas para imponerse también al claro. */
+:root[data-skin="neon"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --text: #e8e8ff;
+  --accent: #00f0ff;
+  --accent-hover: #7ff8ff;
+  --accent-contrast: #000000;
+  --canvas-bg: #000000;
+  --canvas-border: #00f0ff;
+  --canvas-shadow: rgba(0, 240, 255, 0.45);
+  --grid: #14141f;
+  --label: #b45cff;
+  --muted: #a0a0c0;
+  --kbd-bg: #0a0a12;
+  --kbd-border: #b45cff;
+  --kbd-text: #e8e8ff;
+  --overlay-bg: rgba(0, 0, 0, 0.75);
+  --danger: #ff1744;
+}
+
+:root[data-skin="neon"] .title,
+:root[data-skin="neon"] .value,
+:root[data-skin="neon"] #overlay-title {
+  text-shadow: 0 0 8px currentColor, 0 0 20px currentColor;
+}
+
+/* El tema claro/oscuro no afecta a Neon: se oculta su botón. */
+:root[data-skin="neon"] .theme-toggle {
+  visibility: hidden;
+}
+
+:root[data-skin="pastel"] {
+  --bg: #2b2838;
+  --text: #f3eefa;
+  --accent: #c9b6f2;
+  --accent-hover: #ddd0fa;
+  --accent-contrast: #2b2838;
+  --canvas-bg: #353145;
+  --canvas-border: #574f70;
+  --canvas-shadow: rgba(0, 0, 0, 0.35);
+  --grid: #403b52;
+  --label: #b3a8cc;
+  --muted: #c3bbd6;
+  --kbd-bg: #403b52;
+  --kbd-border: #6a6185;
+  --kbd-text: #e4ddf2;
+  --overlay-bg: rgba(43, 40, 56, 0.75);
+  --danger: #f6b6b6;
+}
+
+:root[data-skin="pastel"][data-theme="light"] {
+  --bg: #fdf4f8;
+  --text: #4a4058;
+  --accent: #7d5fb2;
+  --accent-hover: #9479c6;
+  --accent-contrast: #ffffff;
+  --canvas-bg: #fffafd;
+  --canvas-border: #e6d3e4;
+  --canvas-shadow: rgba(140, 100, 150, 0.2);
+  --grid: #f3e8f2;
+  --label: #7a6a8c;
+  --muted: #6f6280;
+  --kbd-bg: #f6e9f4;
+  --kbd-border: #d9c2dc;
+  --kbd-text: #4a4058;
+  --overlay-bg: rgba(253, 244, 248, 0.8);
+  --danger: #b0476a;
+}
+
+:root[data-skin="pastel"] #board,
+:root[data-skin="pastel"] #next-canvas,
+:root[data-skin="pastel"] .overlay {
+  border-radius: 16px;
+}
+
+:root[data-skin="pastel"] #restart-btn,
+:root[data-skin="pastel"] kbd {
+  border-radius: 999px;
+}
+
+:root[data-skin="pixel"] {
+  --accent: #f2b705;
+  --accent-hover: #ffd23f;
+  --canvas-border: #6b6b8a;
+}
+
+:root[data-skin="pixel"][data-theme="light"] {
+  --accent: #8a5a00;
+  --accent-hover: #a86e00;
+  --canvas-border: #3a4052;
+}
+
+:root[data-skin="pixel"] body,
+:root[data-skin="pixel"] .skin-select,
+:root[data-skin="pixel"] .theme-toggle,
+:root[data-skin="pixel"] #restart-btn {
+  font-family: 'Courier New', Courier, monospace;
+}
+
+:root[data-skin="pixel"] #board,
+:root[data-skin="pixel"] #next-canvas {
+  border-width: 4px;
+  box-shadow: 6px 6px 0 var(--canvas-shadow);
+}
+
+:root[data-skin="pixel"] #board,
+:root[data-skin="pixel"] #next-canvas,
+:root[data-skin="pixel"] .overlay,
+:root[data-skin="pixel"] #restart-btn,
+:root[data-skin="pixel"] .theme-toggle,
+:root[data-skin="pixel"] .skin-select,
+:root[data-skin="pixel"] kbd {
+  border-radius: 0;
+}

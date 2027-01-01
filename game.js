@@ -160,14 +160,11 @@ function updateHUD() {
 
 function drawBlock(context, x, y, colorIndex, size, alpha) {
   if (!colorIndex) return;
-  const color = COLORS[colorIndex];
+  // save/restore evita que alpha o shadowBlur se filtren al siguiente dibujo.
+  context.save();
   context.globalAlpha = alpha ?? 1;
-  context.fillStyle = color;
-  context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
-  // highlight
-  context.fillStyle = themeColors.highlight;
-  context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
-  context.globalAlpha = 1;
+  activeSkin.draw(context, x * size, y * size, size, activeSkin.colors[colorIndex]);
+  context.restore();
 }
 
 function drawGrid() {
@@ -341,5 +338,101 @@ themeToggle.addEventListener('click', () => {
   themeToggle.blur(); // que Space/Enter sigan siendo del juego
 });
 
+// ---- Skins ----
+// Cada skin tiene su paleta (mismos índices que PIECES) y su función de dibujo.
+// draw() recibe la esquina de la celda en píxeles; drawBlock() ya fijó el alpha.
+const PIXEL_TEXTURE = [ // l = claro, d = oscuro, . = color base
+  'lllll.',
+  'l.l..d',
+  'l...dd',
+  'l..d.d',
+  'l.d..d',
+  '.ddddd',
+];
+
+const SKINS = {
+  retro: {
+    colors: COLORS,
+    draw(context, px, py, size, color) {
+      context.fillStyle = color;
+      context.fillRect(px + 1, py + 1, size - 2, size - 2);
+      // highlight
+      context.fillStyle = themeColors.highlight;
+      context.fillRect(px + 1, py + 1, size - 2, 4);
+    },
+  },
+  neon: {
+    colors: [null, '#00f0ff', '#fff200', '#d400ff', '#39ff14', '#ff1744', '#2979ff', '#ff9100', '#e8e8ff'],
+    draw(context, px, py, size, color) {
+      context.shadowColor = color;
+      context.shadowBlur = 12;
+      context.fillStyle = color;
+      context.fillRect(px + 3, py + 3, size - 6, size - 6);
+      // centro oscuro para que parezca un tubo de neón
+      context.shadowBlur = 0;
+      context.fillStyle = 'rgba(0, 0, 0, 0.65)';
+      context.fillRect(px + 6, py + 6, size - 12, size - 12);
+    },
+  },
+  pastel: {
+    colors: [null, '#a8e6ef', '#fdeaa7', '#d9b8f0', '#bfe8c0', '#f6b6b6', '#b8cdf6', '#fdd0a8', '#cfd3dc'],
+    draw(context, px, py, size, color) {
+      context.fillStyle = color;
+      context.beginPath();
+      context.roundRect(px + 1, py + 1, size - 2, size - 2, 8);
+      context.fill();
+      context.fillStyle = 'rgba(255, 255, 255, 0.5)';
+      context.beginPath();
+      context.roundRect(px + 6, py + 4, size - 12, 5, 2.5);
+      context.fill();
+    },
+  },
+  pixel: {
+    colors: [null, '#00b8d4', '#f2b705', '#9c27b0', '#2e9e3f', '#d32f2f', '#2f5fd0', '#e8710a', '#7d8590'],
+    draw(context, px, py, size, color) {
+      const unit = size / PIXEL_TEXTURE.length;
+      context.fillStyle = color;
+      context.fillRect(px, py, size, size);
+      PIXEL_TEXTURE.forEach((row, r) => {
+        for (let c = 0; c < row.length; c++) {
+          if (row[c] === '.') continue;
+          context.fillStyle = row[c] === 'l' ? 'rgba(255, 255, 255, 0.45)' : 'rgba(0, 0, 0, 0.35)';
+          context.fillRect(px + c * unit, py + r * unit, unit, unit);
+        }
+      });
+    },
+  },
+};
+
+const skinSelect = document.getElementById('skin-select');
+let activeSkin = SKINS.retro; // preferencia, no estado de partida: init() no la toca
+
+function applySkin(name) {
+  if (!Object.hasOwn(SKINS, name)) name = 'retro';
+  activeSkin = SKINS[name];
+  root.dataset.skin = name;
+  skinSelect.value = name;
+  readThemeColors(); // el skin cambia las variables CSS de la cuadrícula
+  if (current) { draw(); drawNext(); }
+}
+
+skinSelect.addEventListener('change', () => {
+  try { localStorage.setItem('skin', skinSelect.value); } catch (e) { /* ignorar */ }
+  applySkin(skinSelect.value);
+  skinSelect.blur(); // devolver el teclado al juego
+});
+
+// Con el foco en el selector, sus teclas no deben llegar al juego.
+skinSelect.addEventListener('keydown', e => {
+  e.stopPropagation();
+  // Si se reelige el mismo skin no hay `change` y el foco se queda aquí:
+  // estas teclas, que no hacen falta para elegir, lo devuelven al juego.
+  if (['Escape', 'Space', 'KeyP', 'KeyX'].includes(e.code)) {
+    e.preventDefault();
+    skinSelect.blur();
+  }
+});
+
+applySkin(root.dataset.skin);
 applyTheme(root.dataset.theme === 'light' ? 'light' : 'dark');
 init();

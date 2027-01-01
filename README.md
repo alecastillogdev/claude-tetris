@@ -17,6 +17,7 @@ Implementación del clásico **Tetris** en JavaScript vanilla, usando HTML5 Canv
     - [Opción 1: abrir el archivo directamente](#opción-1-abrir-el-archivo-directamente)
     - [Opción 2: servidor local (recomendado)](#opción-2-servidor-local-recomendado)
   - [Controles](#controles)
+  - [Skins](#skins)
   - [Cómo funciona](#cómo-funciona)
     - [1. `index.html`](#1-indexhtml)
     - [2. `style.css`](#2-stylecss)
@@ -43,6 +44,7 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Sistema de puntuación** clásico de Tetris (100 / 300 / 500 / 800 multiplicado por nivel).
 - **Niveles** que aumentan cada 10 líneas y aceleran la caída.
 - **Pausa** y **Game Over** con opción de reinicio.
+- **Skins** seleccionables desde el desplegable de arriba a la izquierda (ver [Skins](#skins)).
 
 ---
 
@@ -86,6 +88,23 @@ Después abre `http://localhost:8000` en el navegador.
 | `↓`       | Soft drop (bajar más rápido)      |
 | `Espacio` | Hard drop (caída instantánea)     |
 | `P`       | Pausar / reanudar                 |
+
+---
+
+## Skins
+
+El selector de arriba a la izquierda cambia la apariencia de toda la página sin recargar ni perder la partida, también en pausa o en game over.
+
+| Skin          | Aspecto                                           |
+| ------------- | ------------------------------------------------- |
+| **Retro**     | Bloques cuadrados y colores planos (por defecto)  |
+| **Neon**      | Fondo negro y bloques con brillo (`shadowBlur`)   |
+| **Pastel**    | Colores suaves y esquinas redondeadas             |
+| **Pixel art** | Textura de píxeles sobre cada bloque              |
+
+Retro, Pastel y Pixel art se combinan con el tema claro u oscuro; Neon es siempre negro (y oculta el botón de tema). La preferencia se guarda en `localStorage` (clave `skin`).
+
+Cada skin es una entrada de la tabla `SKINS` de `game.js`, con una paleta `colors` y una función `draw()`; sus colores de página son variables CSS bajo `:root[data-skin="…"]` en `style.css`. Para añadir uno hay que incluirlo también en el `<select>` y en la lista de valores válidos del script de `<head>`, ambos en `index.html`.
 
 ---
 
@@ -174,7 +193,7 @@ Algunos parámetros fáciles de tunear en `game.js`:
 | `COLS`         | Columnas del tablero                     | `10`                  |
 | `ROWS`         | Filas del tablero                        | `20`                  |
 | `BLOCK`        | Tamaño en píxeles de cada celda          | `30`                  |
-| `COLORS`       | Paleta de colores por tipo de pieza      | 8 colores             |
+| `COLORS`       | Paleta del skin Retro por tipo de pieza  | 8 colores             |
 | `LINE_SCORES`  | Puntos por 1, 2, 3 o 4 líneas eliminadas | `[0,100,300,500,800]` |
 | `dropInterval` | Velocidad inicial de caída en ms         | `1000`                |
 
