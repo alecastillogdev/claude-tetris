@@ -17,6 +17,7 @@ Implementación del clásico **Tetris** en JavaScript vanilla, usando HTML5 Canv
     - [Opción 1: abrir el archivo directamente](#opción-1-abrir-el-archivo-directamente)
     - [Opción 2: servidor local (recomendado)](#opción-2-servidor-local-recomendado)
   - [Controles](#controles)
+  - [Récords](#récords)
   - [Cómo funciona](#cómo-funciona)
     - [1. `index.html`](#1-indexhtml)
     - [2. `style.css`](#2-stylecss)
@@ -43,6 +44,7 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Sistema de puntuación** clásico de Tetris (100 / 300 / 500 / 800 multiplicado por nivel).
 - **Niveles** que aumentan cada 10 líneas y aceleran la caída.
 - **Pausa** y **Game Over** con opción de reinicio.
+- **Tabla de récords local** (ver [Récords](#récords)).
 
 ---
 
@@ -89,6 +91,18 @@ Después abre `http://localhost:8000` en el navegador.
 
 ---
 
+## Récords
+
+El juego abre con una pantalla de inicio que muestra los récords; la partida empieza al pulsar **Jugar**.
+
+- **Top 5** de puntuaciones, con nombre y líneas. Si al terminar la puntuación entra en la tabla, su fila se resalta y puedes escribir tu nombre (máximo 12 caracteres). Si reinicias o cierras la página sin guardar, se guarda con lo escrito o como "Anónimo".
+- **Mejor combo** (fichas consecutivas que eliminan al menos una línea) y **líneas máximas** en una partida, aunque la puntuación no entre en el top.
+- **Borrar récords** los elimina tras un segundo clic de confirmación.
+
+Los datos se guardan en `localStorage` (clave `tetris-records`), así que son propios de cada navegador y origen.
+
+---
+
 ## Cómo funciona
 
 El juego se compone de tres archivos que cooperan:
@@ -100,6 +114,7 @@ Define la estructura visual:
 - Un `<canvas id="board">` de **300 × 600** píxeles donde se renderiza el tablero.
 - Un panel lateral con `SCORE`, `LINES`, `LEVEL`, vista de la siguiente pieza y la lista de controles.
 - Un overlay para los estados **PAUSA** y **GAME OVER**.
+- Una pantalla de inicio (`#start-screen`) con los récords y el botón **Jugar**.
 
 ### 2. `style.css`
 
@@ -122,6 +137,8 @@ Contiene toda la lógica del juego. A grandes rasgos:
 ### Flujo del juego
 
 ```
+Jugar
+  ↓
 init()
   ├─ createBoard()                  → matriz vacía
   ├─ next = randomPiece()
